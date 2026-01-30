@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مترجم علي عدنان الاحترافي</title>
+    <!-- استدعاء خطوط عربية جميلة -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;700&display=swap" rel="stylesheet">
+    <!-- استدعاء مكتبة Tesseract لقراءة النصوص من الصور -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --secondary-color: #a855f7;
+            --accent-color: #ec4899;
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-color: #f8fafc;
+            --input-bg: rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            outline: none;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* خلفية متحركة */
+        body::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(99,102,241,0.15) 0%, transparent 50%);
+            animation: rotate 20s linear infinite;
+            z-index: -1;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        header {
+            text-align: center;
+            padding: 2rem 1rem;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(to right, #818cf8, #c084fc, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        /* الحاوية الرئيسية */
+        .container {
+            max-width: 900px;
+            width: 95%;
+            margin: 0 auto;
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            flex-grow: 1;
+            margin-bottom: 2rem;
+        }
+
+        /* التبويبات */
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--glass-border);
+            color: #cbd5e1;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255,255,255,0.1);
+            transform: translateY(-2px);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+
+        /* أقسام المحتوى */
+        .content-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* عناصر التحكم واللغات */
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        select {
+            background: var(--input-bg);
+            color: white;
+            border: 1px solid var(--glass-border);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-family: inherit;
+            cursor: pointer;
+            min-width: 120px;
+        }
+
+        .swap-btn {
+            background: none;
+            border: none;
+            color: var(--accent-color);
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: transform 0.3s;
+        }
+
+        .swap-btn:hover {
+            transform: rotate(180deg);
+        }
+
+        /* منطقة النصوص */
+        .translation-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .text-box {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        textarea {
+            width: 100%;
+            height: 200px;
+            background: var(--input-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 1rem;
+            color: white;
+            font-family: inherit;
+            font-size: 1rem;
+            resize: none;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            border-color: var(--primary-color);
+        }
+
+        /* الأزرار */
+        .action-btn {
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 1rem;
+            width: 100%;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(168, 85, 247, 0.4);
+        }
+
+        .action-btn:active {
+            transform: translateY(0);
+        }
+
+        .secondary-btn {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: 1px solid var(--glass-border);
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            align-self: flex-end;
+        }
+
+        .secondary-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        /* منطقة الصور والملفات */
+        .drop-zone {
+            border: 2px dashed var(--glass-border);
+            border-radius: 12px;
+            padding: 3rem;
+            text-align: center;
+            background: rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 1.5rem;
+        }
+
+        .drop-zone:hover, .drop-zone.dragover {
+            border-color: var(--primary-color);
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .file-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--secondary-color);
+        }
+
+        #file-input, #image-input {
+            display: none;
+        }
+
+        /* الحالة والتحميل */
+        .status-msg {
+            margin-top: 1rem;
+            text-align: center;
+            color: #cbd5e1;
+            font-size: 0.9rem;
+            min-height: 20px;
+        }
+
+        .loader {
+            border: 3px solid rgba(255,255,255,0.1);
+            border-top: 3px solid var(--primary-color);
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            vertical-align: middle;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* الفوتر */
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.5);
+            border-top: 1px solid var(--glass-border);
+            margin-top: auto;
+        }
+
+        footer span {
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+
+        /* التجاوب للهواتف */
+        @media (max-width: 768px) {
+            .translation-area {
+                grid-template-columns: 1fr;
+            }
+            h1 {
+                font-size: 1.8rem;
+            }
+            .container {
+                padding: 1rem;
+                width: 100%;
+                border-radius: 0;
+                min-height: 80vh;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Ali Translator Pro</h1>
+        <p>منصة الترجمة المتكاملة: نصوص، صور، وملفات</p>
+    </header>
+
+    <main class="container">
+        <!-- أزرار التنقل -->
+        <nav class="tabs">
+            <button class="tab-btn active" onclick="switchTab('text')">
+                <span>📝</span> ترجمة النصوص
+            </button>
+            <button class="tab-btn" onclick="switchTab('image')">
+                <span>🖼️</span> ترجمة الصور
+            </button>
+            <button class="tab-btn" onclick="switchTab('file')">
+                <span>📁</span> ترجمة الملفات
+            </button>
+        </nav>
+
+        <!-- قسم النصوص -->
+        <section id="text-section" class="content-section active">
+            <div class="controls">
+                <select id="source-lang">
+                    <option value="en">English</option>
+                    <option value="ar">Arabic</option>
+                    <option value="fr">French</option>
+                    <option value="es">Spanish</option>
+                    <option value="de">German</option>
+                    <option value="tr">Turkish</option>
+                </select>
+                <button class="swap-btn" onclick="swapLanguages()">⇄</button>
+                <select id="target-lang">
+                    <option value="ar">Arabic</option>
+                    <option value="en">English</option>
+                    <option value="fr">French</option>
+                    <option value="es">Spanish</option>
+                    <option value="de">German</option>
+                    <option value="tr">Turkish</option>
+                </select>
+            </div>
+            
+            <div class="translation-area">
+                <div class="text-box">
+                    <textarea id="source-text" placeholder="أدخل النص هنا للترجمة..."></textarea>
+                    <button class="secondary-btn" onclick="clearText('source-text')">مسح النص</button>
+                </div>
+                <div class="text-box">
+                    <textarea id="target-text" placeholder="الترجمة ستظهر هنا..." readonly></textarea>
+                    <button class="secondary-btn" onclick="copyText('target-text')">نسخ الترجمة</button>
+                </div>
+            </div>
+            <button class="action-btn" onclick="translateText()">ترجم الآن ✨</button>
+            <div id="text-status" class="status-msg"></div>
+        </section>
+
+        <!-- قسم الصور -->
+        <section id="image-section" class="content-section">
+            <div class="controls">
+                <label>لغة الصورة:</label>
+                <select id="img-source-lang">
+                    <option value="eng">English</option>
+                    <option value="ara">Arabic</option>
+                </select>
+                <label>ترجم إلى:</label>
+                <select id="img-target-lang">
+                    <option value="ar">Arabic</option>
+                    <option value="en">English</option>
+                </select>
+            </div>
+
+            <div class="drop-zone" id="img-drop-zone" onclick="document.getElementById('image-input').click()">
+                <div class="file-icon">📷</div>
+                <h3>اضغط لرفع صورة أو اسحبها هنا</h3>
+                <p style="opacity: 0.7; font-size: 0.9rem;">يدعم صيغ JPG, PNG, BMP</p>
+                <input type="file" id="image-input" accept="image/*" onchange="handleImageUpload(this.files)">
+            </div>
+
+            <div id="img-preview-container" style="display:none; margin-bottom: 1rem; text-align: center;">
+                <img id="img-preview" style="max-width: 100%; max-height: 200px; border-radius: 10px; border: 1px solid var(--glass-border);">
+            </div>
+
+            <div class="text-box">
+                <label>النص المستخرج:</label>
+                <textarea id="extracted-text" style="height: 100px;" readonly></textarea>
+            </div>
+            <br>
+            <button class="action-btn" onclick="translateImageText()">ترجمة النص الموجود في الصورة ✨</button>
+            
+            <div class="text-box" style="margin-top: 1.5rem;">
+                <label>النتيجة النهائية:</label>
+                <textarea id="translated-image-text" style="height: 100px;" readonly></textarea>
+                <button class="secondary-btn" onclick="copyText('translated-image-text')">نسخ</button>
+            </div>
+            <div id="img-status" class="status-msg"></div>
+        </section>
+
+        <!-- قسم الملفات -->
+        <section id="file-section" class="content-section">
+             <div class="controls">
+                <label>ترجم ملف إلى:</label>
+                <select id="file-target-lang">
+                    <option value="ar">Arabic</option>
+                    <option value="en">English</option>
+                    <option value="fr">French</option>
+                </select>
+            </div>
+
+            <div class="drop-zone" id="file-drop-zone" onclick="document.getElementById('file-input').click()">
+                <div class="file-icon">📄</div>
+                <h3>اضغط لرفع ملف نصي</h3>
+                <p style="opacity: 0.7; font-size: 0.9rem;">يدعم ملفات .txt, .json, .csv (يستخرج النص ويترجمه)</p>
+                <input type="file" id="file-input" accept=".txt,.json,.csv" onchange="handleFileUpload(this.files)">
+            </div>
+            
+            <div class="text-box">
+                <label>محتوى الملف:</label>
+                <textarea id="file-content" placeholder="سيظهر محتوى الملف هنا بعد الرفع..." style="height: 150px;"></textarea>
+            </div>
+            <br>
+            <button class="action-btn" onclick="translateFileContent()">ترجمة محتوى الملف ✨</button>
+
+            <div class="text-box" style="margin-top: 1.5rem;">
+                <label>الترجمة:</label>
+                <textarea id="translated-file-content" readonly style="height: 150px;"></textarea>
+                <button class="secondary-btn" onclick="copyText('translated-file-content')">نسخ</button>
+            </div>
+            <div id="file-status" class="status-msg"></div>
+        </section>
+    </main>
+
+    <footer>
+        Programmed by <span>Ali Adnan</span> &copy; 2023. All rights reserved.
+    </footer>
+
+    <script>
+        // --- تبديل التبويبات ---
+        function switchTab(tabName) {
+            // إخفاء كل الأقسام
+            document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+
+            // إظهار القسم المطلوب
+            document.getElementById(`${tabName}-section`).classList.add('active');
+            
+            // تحديث الزر النشط
+            const btnIndex = tabName === 'text' ? 0 : tabName === 'image' ? 1 : 2;
+            document.querySelectorAll('.tab-btn')[btnIndex].classList.add('active');
+        }
+
+        // --- منطق التبديل بين اللغات ---
+        function swapLanguages() {
+            const source = document.getElementById('source-lang');
+            const target = document.getElementById('target-lang');
+            const temp = source.value;
+            source.value = target.value;
+            target.value = temp;
+            
+            // تبديل النصوص أيضاً
+            const sourceText = document.getElementById('source-text');
+            const targetText = document.getElementById('target-text');
+            const tempText = sourceText.value;
+            sourceText.value = targetText.value;
+            targetText.value = tempText;
+        }
+
+        // --- وظائف مساعدة ---
+        function showStatus(elementId, message, isLoading = false) {
+            const el = document.getElementById(elementId);
+            el.innerHTML = isLoading ? `<span class="loader"></span> ${message}` : message;
+        }
+
+        function clearText(id) {
+            document.getElementById(id).value = '';
+        }
+
+        function copyText(id) {
+            const text = document.getElementById(id).value;
+            if (!text) return;
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = document.querySelector(`button[onclick="copyText('${id}')"]`).innerText;
+                const btn = document.querySelector(`button[onclick="copyText('${id}')"]`);
+                btn.innerText = "تم النسخ ✔";
+                setTimeout(() => btn.innerText = originalText, 2000);
+            });
+        }
+
+        // --- 1. ترجمة النصوص (MyMemory API) ---
+        async function translateText() {
+            const sourceText = document.getElementById('source-text').value.trim();
+            const sourceLang = document.getElementById('source-lang').value;
+            const targetLang = document.getElementById('target-lang').value;
+
+            if (!sourceText) {
+                showStatus('text-status', 'الرجاء إدخال نص للترجمة');
+                return;
+            }
+
+            showStatus('text-status', 'جاري الترجمة...', true);
+
+            try {
+                const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(sourceText)}&langpair=${sourceLang}|${targetLang}`;
+                const response = await fetch(url);
+                const data = await response.json();
+
+                if (data.responseStatus === 200) {
+                    document.getElementById('target-text').value = data.responseData.translatedText;
+                    showStatus('text-status', 'تمت الترجمة بنجاح ✅');
+                } else {
+                    showStatus('text-status', 'حدث خطأ في الخدمة، حاول مرة أخرى.');
+                }
+            } catch (error) {
+                console.error(error);
+                showStatus('text-status', 'فشل الاتصال بالخادم. تأكد من الإنترنت.');
+            }
+        }
+
+        // --- 2. ترجمة الصور (Tesseract.js + API) ---
+        function handleImageUpload(files) {
+            if (files.length === 0) return;
+            const file = files[0];
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('img-preview').src = e.target.result;
+                document.getElementById('img-preview-container').style.display = 'block';
+                performOCR(e.target.result);
+            }
+            reader.readAsDataURL(file);
+        }
+
+        async function performOCR(imagePath) {
+            showStatus('img-status', 'جاري قراءة النص من الصورة (OCR)... قد يستغرق وقتاً', true);
+            const lang = document.getElementById('img-source-lang').value;
+
+            try {
+                const { data: { text } } = await Tesseract.recognize(
+                    imagePath,
+                    lang,
+                    { logger: m => console.log(m) }
+                );
+                document.getElementById('extracted-text').value = text.trim();
+                showStatus('img-status', 'تم استخراج النص بنجاح. يمكنك الضغط على زر الترجمة الآن.');
+            } catch (error) {
+                console.error(error);
+                showStatus('img-status', 'فشل قراءة النص من الصورة.');
+            }
+        }
+
+        async function translateImageText() {
+            const text = document.getElementById('extracted-text').value.trim();
+            const targetLang = document.getElementById('img-target-lang').value;
+
+            if (!text) {
+                showStatus('img-status', 'لا يوجد نص مستخرج للترجمة');
+                return;
+            }
+
+            showStatus('img-status', 'جاري ترجمة النص...', true);
+
+            // نكتشف اللغة المصدرية تلقائياً أو نفترضها بناء على اختيار المستخدم، هنا سنستخدم الإعدادات
+            const sourceLang = document.getElementById('img-source-lang').value === 'ara' ? 'ar' : 'en';
+
+            try {
+                const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${sourceLang}|${targetLang}`;
+                const response = await fetch(url);
+                const data = await response.json();
+
+                if (data.responseStatus === 200) {
+                    document.getElementById('translated-image-text').value = data.responseData.translatedText;
+                    showStatus('img-status', 'تمت الترجمة ✅');
+                } else {
+                    showStatus('img-status', 'حدث خطأ أثناء الترجمة');
+                }
+            } catch (error) {
+                showStatus('img-status', 'فشل الاتصال');
+            }
+        }
+
+        // --- 3. ترجمة الملفات ---
+        function handleFileUpload(files) {
+            if (files.length === 0) return;
+            const file = files[0];
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('file-content').value = e.target.result;
+                showStatus('file-status', 'تم قراءة الملف بنجاح. اضغط زر الترجمة.');
+            };
+            reader.readAsText(file);
+        }
+
+        async function translateFileContent() {
+            const text = document.getElementById('file-content').value.trim();
+            const targetLang = document.getElementById('file-target-lang').value;
+
+            if (!text) {
+                showStatus('file-status', 'الملف فارغ أو لم يتم اختياره');
+                return;
+            }
+
+            showStatus('file-status', 'جاري ترجمة محتوى الملف...', true);
+
+            // افتراض أن لغة الملف هي الإنجليزية إلا إذا كان يحتوي على حروف عربية (تحقق بسيط)
+            const sourceLang = /[\u0600-\u06FF]/.test(text) ? 'ar' : 'en';
+
+            try {
+                const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${sourceLang}|${targetLang}`;
+                const response = await fetch(url);
+                const data = await response.json();
+
+                if (data.responseStatus === 200) {
+                    document.getElementById('translated-file-content').value = data.responseData.translatedText;
+                    showStatus('file-status', 'تمت ترجمة الملف ✅');
+                } else {
+                    showStatus('file-status', 'قد يكون النص طويلاً جداً للخدمة المجانية');
+                }
+            } catch (error) {
+                showStatus('file-status', 'فشل الاتصال');
+            }
+        }
+
+        // --- Drag & Drop Logic ---
+        ['img-drop-zone', 'file-drop-zone'].forEach(id => {
+            const el = document.getElementById(id);
+            el.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                el.classList.add('dragover');
+            });
+            el.addEventListener('dragleave', () => el.classList.remove('dragover'));
+            el.addEventListener('drop', (e) => {
+                e.preventDefault();
+                el.classList.remove('dragover');
+                const inputId = id === 'img-drop-zone' ? 'image-input' : 'file-input';
+                document.getElementById(inputId).files = e.dataTransfer.files;
+                // Trigger change event manually
+                const event = new Event('change');
+                document.getElementById(inputId).dispatchEvent(event);
+            });
+        });
+
+    </script>
+</body>
+</html>
